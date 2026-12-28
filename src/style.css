@@ -204,3 +204,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 
 /* Partner cursor: RAF owns positioning, not CSS transitions. */
 .partner-cursor.remote-cursor{transition:none!important;will-change:left,top;}
+/* Leave Our Space control */
+.leave-space-card { margin-top: 24px; }
+.leave-space-card p { max-width: 680px; }
+.leave-space-card .danger-action { display: inline-flex; align-items: center; gap: 8px; }
