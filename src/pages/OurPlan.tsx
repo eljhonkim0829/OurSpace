@@ -1,0 +1,29 @@
+import {useEffect,useState} from 'react';
+import type {Session} from '@supabase/supabase-js';
+import {CalendarDays,Check,Plus,Trash2,Heart,RefreshCw} from 'lucide-react';
+import {supabase} from '../lib/supabase';
+
+type Kind='event'|'todo'|'bucket';
+type PlanItem={id:string;couple_id:string;created_by:string;kind:Kind;title:string;details:string;scheduled_at:string|null;completed:boolean;created_at:string};
+const groups:{kind:Kind;name:string;description:string}[]=[
+ {kind:'event',name:'Our Calendar',description:'Dates, anniversaries, and plans to look forward to.'},
+ {kind:'todo',name:'Our To-Do List',description:'Things to take care of together.'},
+ {kind:'bucket',name:'Our Bucket List',description:'Experiences you want to share.'}
+];
+export default function OurPlan({session}:{session:Session}){
+ const [coupleId,setCoupleId]=useState<string|null>(null);
+ const [items,setItems]=useState<PlanItem[]>([]);
+ const [loading,setLoading]=useState(true);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState('');
+ const [active,setActive]=useState<Kind>('event');
+ const [title,setTitle]=useState('');
+ const [details,setDetails]=useState('');
+ const [date,setDate]=useState('');
+ async function load(){if(!supabase)return;setLoading(true);setError('');const member=await supabase.from('couple_members').select('couple_id').eq('user_id',session.user.id).maybeSingle();if(member.error){setError(member.error.message);setLoading(false);return}const id=member.data?.couple_id||null;setCoupleId(id);if(!id){setItems([]);setLoading(false);return}const res=await supabase.from('couple_plan_items').select('*').eq('couple_id',id).order('created_at',{ascending:false});if(res.error)setError(res.error.message);else setItems((res.data||[]) as PlanItem[]);setLoading(false)}
+ useEffect(()=>{void load()},[session.user.id]);
+ async function add(e:React.FormEvent){e.preventDefault();if(!supabase||!coupleId||!title.trim()||busy)return;setBusy(true);setError('');const res=await supabase.from('couple_plan_items').insert({couple_id:coupleId,created_by:session.user.id,kind:active,title:title.trim(),details:details.trim(),scheduled_at:active==='event'&&date?new Date(date).toISOString():null}).select().single();if(res.error)setError(res.error.message);else{setItems(prev=>[res.data as PlanItem,...prev]);setTitle('');setDetails('');setDate('')}setBusy(false)}
+ async function toggle(item:PlanItem){if(!supabase||busy)return;setBusy(true);const res=await supabase.from('couple_plan_items').update({completed:!item.completed}).eq('id',item.id).select().single();if(res.error)setError(res.error.message);else setItems(prev=>prev.map(p=>p.id===item.id?res.data as PlanItem:p));setBusy(false)}
+ async function remove(item:PlanItem){if(!supabase||busy||!window.confirm('Delete this shared item for both partners?'))return;setBusy(true);const res=await supabase.from('couple_plan_items').delete().eq('id',item.id).select('id');if(res.error)setError(res.error.message);else if(res.data?.length)setItems(prev=>prev.filter(p=>p.id!==item.id));else setError('Nothing was deleted. Check your permissions.');setBusy(false)}
+ return <div className="our-plan-page"><div className="eyebrow">OUR SPACE</div><div className="our-plan-title"><div><h1>Our Plan ♡</h1><p className="subtitle">One shared place for everything you're planning together.</p></div><button className="soft-button" onClick={()=>void load()} disabled={loading}><RefreshCw size={16}/> Refresh</button></div>{error&&<p className="myspace-error" role="alert">{error}</p>}{loading?<div className="card">Loading your shared plans…</div>:!coupleId?<div className="card empty"><Heart size={36}/><h2>Connect with your partner first</h2><p>Go to Our Space to create or join a shared space before adding plans.</p></div>:<><div className="our-plan-tabs" role="tablist" aria-label="Shared plan categories">{groups.map(g=><button type="button" role="tab" aria-selected={active===g.kind} className={active===g.kind?'selected':''} key={g.kind} onClick={()=>setActive(g.kind)}>{g.kind==='event'?<CalendarDays size={17}/>:g.kind==='todo'?<Check size={17}/>:<Heart size={17}/>} {g.name}</button>)}</div><section className="card our-plan-form"><h2>{groups.find(g=>g.kind===active)?.name}</h2><p>{groups.find(g=>g.kind===active)?.description}</p><form onSubmit={e=>void add(e)}><label>Title<input maxLength={160} required value={title} onChange={e=>setTitle(e.target.value)} placeholder={active==='event'?'Dinner date':active==='todo'?'Book our tickets':'Visit Baguio'}/></label>{active==='event'&&<label>Date and time<input type="datetime-local" required value={date} onChange={e=>setDate(e.target.value)}/></label>}<label>Notes (optional)<textarea rows={2} maxLength={2000} value={details} onChange={e=>setDetails(e.target.value)} placeholder="Add the details…"/></label><button className="primary" type="submit" disabled={busy||!title.trim()||(active==='event'&&!date)}><Plus size={16}/> {busy?'Saving…':'Add shared plan'}</button></form></section><div className="our-plan-list">{items.filter(i=>i.kind===active).length===0?<div className="card empty"><Heart size={30}/><p>No shared plans yet. Add your first one above.</p></div>:items.filter(i=>i.kind===active).map(item=><article className="card our-plan-item" key={item.id}><div><h3 className={item.completed?'myspace-done':''}>{item.title}</h3>{item.scheduled_at&&<small>{new Date(item.scheduled_at).toLocaleString()}</small>}{item.details&&<p>{item.details}</p>}</div><div className="our-plan-actions">{active!=='event'&&<button type="button" className="soft-button" disabled={busy} onClick={()=>void toggle(item)}><Check size={15}/>{item.completed?'Undo':'Complete'}</button>}<button type="button" className="soft-button" aria-label={`Delete ${item.title}`} disabled={busy} onClick={()=>void remove(item)}><Trash2 size={16}/></button></div></article>)}</div></>}</div>
+}

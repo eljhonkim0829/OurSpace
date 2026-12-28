@@ -1,0 +1,1 @@
+Deploy with Supabase CLI: supabase functions deploy delete-my-account. Supabase-managed SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are required on the server. Do not place service-role credentials in the frontend. Test thoroughly with linked test accounts.
