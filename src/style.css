@@ -219,7 +219,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
  .shell main>header>span{font-size:11px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .mobile-menu-button{display:grid;place-items:center;position:fixed;left:12px;top:10px;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);z-index:420;box-shadow:0 3px 12px #0002}
  .mobile-nav-scrim{display:block;position:fixed;inset:0;border:0;background:#0008;z-index:395}
- .shell>.sidebar{display:flex!important;position:fixed!important;top:0;bottom:0;left:0;z-index:410!important;width:min(295px,84vw)!important;max-width:84vw;overflow-y:auto;overscroll-behavior:contain;padding:75px 18px 24px!important;flex-direction:column!important;border-right:1px solid var(--line);border-bottom:0!important;background:var(--sidebar)!important;box-shadow:10px 0 32px #0004;transform:translateX(-110%);transition:transform .2s ease}
+ .shell>.sidebar{display:flex!important;position:fixed!important;top:0;bottom:0;left:0;z-index:410!important;width:min(295px,84vw)!important;max-width:84vw;overflow-y:auto;overscroll-behavior:contain;padding:75px 18px 24px!important;flex-direction:column!important;border-right:1px solid var(--line);border-bottom:0!important;background:var(--side,#f2f5ef)!important;opacity:1!important;backdrop-filter:none!important;box-shadow:10px 0 32px #0004;transform:translateX(-110%);transition:transform .2s ease}
  .shell>.sidebar.mobile-nav-open{transform:translateX(0)}
  .shell>.sidebar .brand{display:flex;padding:0 8px 20px}
  .shell>.sidebar .nav-label{display:block;padding:12px 10px}
