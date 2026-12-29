@@ -583,3 +583,12 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .location-map-modal .location-map-expanded-canvas .location-map,.location-map-modal .location-map-expanded-canvas .leaflet-container{height:100%!important;width:100%!important;max-width:none!important;border:0!important;border-radius:0!important}
 .location-map-modal .location-map-empty{z-index:450}
 @media(max-width:760px){.location-map-modal-backdrop{padding:8px}.location-map-modal{height:94dvh;border-radius:14px}.location-map-modal-header{padding:11px 12px}.shell .location-map-expand{top:10px;right:10px}}
+
+/* v4.0: readable named map markers and location confirmation */
+.map-person-marker{background:transparent;border:0;overflow:visible!important;pointer-events:auto}
+.map-person-pin{width:42px;height:42px;border:3px solid var(--accent,#779b84);border-radius:50%;background:var(--panel,#30343d);color:var(--ink,#fff);display:grid;place-items:center;font-weight:800;box-shadow:0 3px 12px #0005;overflow:hidden}
+.map-person-pin img{width:100%;height:100%;object-fit:cover}
+.map-person-name{display:inline-block;max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 7px;border-radius:8px;background:var(--panel,#30343d);color:var(--ink,#fff);box-shadow:0 2px 8px #0004;font-size:11px;font-weight:700;transform:translate(-25%,2px)}
+.location-confirm{margin:12px 0;padding:16px;border:1px solid var(--border,#7774);border-radius:14px;background:var(--panel,#30343d);color:var(--ink,#fff)}
+.location-confirm p{font-size:13px;line-height:1.55}.location-confirm .ping-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:640px){.location-confirm .ping-actions button{min-height:44px}.map-person-name{font-size:10px}}
