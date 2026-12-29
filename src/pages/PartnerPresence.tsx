@@ -7,7 +7,7 @@ type Person={user_id:string;username:string;nickname:string;avatar_path:string|n
 type PresencePayload={user_id:string;online_at:string};
 const initial=(name:string)=>name.match(/[a-z0-9]/i)?.[0]?.toUpperCase()||'?';
 
-export default function PartnerPresence({session,visible}:{session:Session;visible:boolean}){
+export default function PartnerPresence({session,visible,compact=false}:{session:Session;visible:boolean;compact?:boolean}){
  const [people,setPeople]=useState<Person[]>([]);
  const [avatars,setAvatars]=useState<Record<string,string>>({});
  const [online,setOnline]=useState<string[]>([]);
@@ -62,13 +62,13 @@ export default function PartnerPresence({session,visible}:{session:Session;visib
   return()=>{alive=false;if(refreshTimer)clearInterval(refreshTimer);if(channel)void supabase!.removeChannel(channel)};
  },[session.user.id]);
  if(!visible||people.length<2)return null;
- return <section className="partner-presence-card card" aria-label="Partner connection">
-  <div className="partner-presence-heading"><div><h2><Users size={19}/> Together</h2><p>Your connected space</p></div><span className="partner-presence-connected"><Heart size={14}/> Connected</span></div>
+ return <section className={compact?"partner-presence-compact":"partner-presence-card card"} aria-label="Partner connection">
+  {!compact&&<div className="partner-presence-heading"><div><h2><Users size={19}/> Together</h2><p>Your connected space</p></div><span className="partner-presence-connected"><Heart size={14}/> Connected</span></div>}
   <div className="partner-presence-people">{people.map((person,index)=>
    <div className="partner-presence-person" key={person.user_id}>
     <div className="partner-presence-avatar">{avatars[person.user_id]?<img src={avatars[person.user_id]} alt={`${person.nickname||person.username}'s avatar`}/>:<span>{initial(person.username)}</span>}</div>
     <strong>{person.user_id===session.user.id?'You':person.nickname||person.username}</strong>
-    <small>@{person.username}</small>
+    {!compact&&<small>@{person.username}</small>}
     <span className="partner-presence-status"><i className={connected&&online.includes(person.user_id)?'online':'offline'}/>{!connected?'Status unavailable':online.includes(person.user_id)?'Online':'Offline'}</span>
     {index===0&&<span className="partner-presence-heart" aria-hidden="true"><Heart size={18}/></span>}
    </div>)}
