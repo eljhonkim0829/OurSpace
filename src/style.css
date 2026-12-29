@@ -392,3 +392,24 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 @media(prefers-reduced-motion:reduce){
  .shell>.sidebar,.shell .mobile-nav-scrim { transition:none!important; }
 }
+
+/* v3.3: mobile navigation and theme integrity */
+@media (max-width:760px) {
+  .shell>.sidebar { background:var(--side)!important; background-image:none!important; color:var(--ink)!important; }
+  .shell>.sidebar nav { display:flex!important; flex-direction:column!important; align-items:stretch!important; overflow-y:visible!important; overflow-x:hidden!important; }
+  .shell>.sidebar .sidebar-group { width:100%; min-width:0; display:block; }
+  .shell>.sidebar .sidebar-subnav { display:flex!important; flex-direction:column!important; gap:3px!important; width:100%!important; margin:4px 0 8px 13px!important; padding:2px 0 2px 12px!important; border-top:0!important; border-left:2px solid var(--line)!important; overflow:visible!important; }
+  .shell>.sidebar .sidebar-subnav .nav-item { display:flex!important; width:calc(100% - 13px)!important; min-height:40px!important; align-items:center!important; white-space:normal!important; color:var(--muted)!important; }
+  .shell>.sidebar .sidebar-subnav .nav-item.active { color:var(--ink)!important; background:var(--surface-hover)!important; }
+  .shell>.sidebar.mobile-nav-open { overflow-y:auto!important; -webkit-overflow-scrolling:touch; }
+}
+/* Use active theme tokens for interactive surfaces; avoid pastel-only backgrounds. */
+.shell :is(.our-plan-tabs button,.our-plan-form input,.our-plan-form textarea,.music-category-form input,.music-search input,.music-floating-library input,.music-floating-library select,.music-category-tile,.music-song,.music-modal,.music-floating-player,.music-floating-library,.partner-chat-header,.partner-chat-bubble:not(.mine)) {
+  background-color:var(--panel)!important; color:var(--ink)!important; border-color:var(--line)!important;
+}
+.shell :is(.music-category-art,.music-player-cover,.music-song-play,.photo-empty,.moment-empty,.weekly-empty) { background-color:var(--soft)!important; color:var(--ink)!important; }
+.shell :is(.our-plan-tabs button.selected,.music-category-tile.selected,.music-floating-track.selected) { background-color:var(--surface-hover)!important; color:var(--ink)!important; border-color:var(--accent)!important; }
+.shell :is(.music-floating-track,.music-floating-library button,.music-player button,.music-category-actions button) { color:var(--ink); }
+.shell :is(.music-floating-track:hover,.music-floating-library button:hover) { background:var(--surface-hover); }
+.shell :is(.music-library,.music-panel,.our-plan-form,.our-plan-item,.setting-line,.settings-body,.music-sync-panel) { color:var(--ink); border-color:var(--line); }
+.shell :is(input,textarea,select)::placeholder { color:var(--muted); opacity:.85; }
