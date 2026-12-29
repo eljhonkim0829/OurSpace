@@ -444,3 +444,26 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 }
 .shell .music-volume-control input[type=range] { accent-color: var(--accent) !important; }
 .shell .music-volume-control button { color: var(--ink) !important; }
+
+/* v3.5 Our Activity: independent, responsive couples hub */
+.activity-hub{display:grid;gap:20px;min-width:0}
+.activity-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.activity-heading h1{margin-bottom:8px}
+.activity-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.activity-stats .card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0}
+.activity-stats strong{font-size:clamp(1.5rem,3vw,2rem);color:var(--text)}
+.activity-stats span{color:var(--muted)}
+.activity-idea{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.activity-idea h2{margin:8px 0}
+.activity-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.activity-columns .card{min-width:0}
+.activity-columns h2{display:flex;align-items:center;gap:8px}
+.activity-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.activity-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--border)}
+.activity-item>div:first-child{min-width:0;overflow-wrap:anywhere}
+.activity-item p{margin:5px 0;color:var(--muted)}
+.activity-item small{color:var(--muted)}
+.activity-game{display:flex;align-items:center;gap:14px;padding:15px;border:1px solid var(--border);border-radius:14px;background:var(--panel)}
+.activity-game>span{font-size:2rem}.activity-game>div{display:flex;flex-direction:column;gap:5px}.activity-game small{color:var(--muted)}
+@media(max-width:800px){.activity-columns{grid-template-columns:1fr}.activity-stats{gap:8px}.activity-stats .card{padding:14px}.activity-item{align-items:flex-start;flex-wrap:wrap}}
+@media(max-width:420px){.activity-stats{grid-template-columns:1fr 1fr}.activity-stats .card:last-child{grid-column:1/-1}.activity-idea .activity-actions{width:100%}}
