@@ -29,6 +29,41 @@ export default function OurMusic({session,active=true}:{session:Session;active?:
 
  const [volume,setVolume]=useState(()=>{const v=Number(localStorage.getItem('ourspace-volume')??'0.8');return Number.isFinite(v)?Math.min(1,Math.max(0,v)):0.8});const [muted,setMuted]=useState(false);
  useEffect(()=>{if(audio.current){audio.current.volume=volume;audio.current.muted=muted}try{localStorage.setItem('ourspace-volume',String(volume))}catch{}},[volume,muted]);
+ // Keep the native audio element synchronized with the visible volume slider.
+ // In particular, loading a new src must not silently reset the actual output to 100%.
+ const volumeRef=useRef(volume);
+ const mutedRef=useRef(muted);
+ useEffect(()=>{volumeRef.current=volume;mutedRef.current=muted},[volume,muted]);
+ const applyAudioVolume=useCallback((element:HTMLAudioElement)=>{
+  element.volume=volumeRef.current;
+  element.muted=mutedRef.current;
+ },[]);
+ // Android Chrome exposes these controls on the lock screen and notification shade.
+ // Playback still depends on browser/OS background policies.
+ useEffect(()=>{
+  if(!('mediaSession' in navigator))return;
+  const media=navigator.mediaSession;
+  if(current){
+   media.metadata=new MediaMetadata({title:current.title||current.original_filename,artist:current.artist||'Our Music',album:'Your Space, Our Space'});
+  }else{media.metadata=null}
+  media.playbackState=playing?'playing':'paused';
+  const actions: Array<[MediaSessionAction,MediaSessionActionHandler]>=[
+   ['play',()=>{void audio.current?.play().catch(()=>{})}],
+   ['pause',()=>audio.current?.pause()],
+   ['previoustrack',()=>stepRef.current(-1)],
+   ['nexttrack',()=>stepRef.current(1)],
+   ['seekto',(details)=>{const el=audio.current;if(el&&typeof details.seekTime==='number'){
+    el.currentTime=Math.max(0,Math.min(Number.isFinite(el.duration)?el.duration:details.seekTime,details.seekTime));
+    if(togetherRef.current)void publishRef.current(currentRef.current?.id||null,!el.paused,el.currentTime);
+   }}],
+   ['seekbackward',(details)=>{if(audio.current)audio.current.currentTime=Math.max(0,audio.current.currentTime-(details.seekOffset||10))}],
+   ['seekforward',(details)=>{if(audio.current)audio.current.currentTime=Math.min(Number.isFinite(audio.current.duration)?audio.current.duration:Infinity,audio.current.currentTime+(details.seekOffset||10))}]
+  ];
+  for(const [name,handler] of actions){try{media.setActionHandler(name,handler)}catch{}}
+  return()=>{for(const [name] of actions){try{media.setActionHandler(name,null)}catch{}}};
+ },[current?.id,current?.title,current?.artist,playing]);
+ const stepRef=useRef<(direction:number)=>void>(()=>{});
+ const publishRef=useRef<(trackId:string|null,play:boolean,pos:number)=>Promise<void>>(async()=>{});
  const [together,setTogether]=useState(false);const [syncStatus,setSyncStatus]=useState('Listening privately');
  const applying=useRef(false);const togetherRef=useRef(false);const currentRef=useRef<Song|null>(null);const songsRef=useRef<Song[]>([]);
  useEffect(()=>{togetherRef.current=together},[together]);
@@ -111,7 +146,7 @@ export default function OurMusic({session,active=true}:{session:Session;active?:
   if(signed.error||!signed.data?.signedUrl){setMessage(signed.error?.message||'Unable to open this audio.');return}
   setCurrent(song);setUrl(signed.data.signedUrl);setPosition(0);setDuration(0);setPlaying(false);setMessage('');if(togetherRef.current)void publish(song.id,true,0);
  }
- useEffect(()=>{if(url&&audio.current){audio.current.load();audio.current.play().catch(()=>setMessage('Press Play to start audio.'))}},[url]);
+ useEffect(()=>{if(url&&audio.current){applyAudioVolume(audio.current);audio.current.load();applyAudioVolume(audio.current);audio.current.play().catch(()=>setMessage('Press Play to start audio.'))}},[url,applyAudioVolume]);
  const filtered=songs.filter(s=>(filter==='all'||s.category_id===filter)&&`${s.title} ${s.artist}`.toLowerCase().includes(search.toLowerCase()));
  function step(delta:number,ended=false){
   const list=songsRef.current.filter(s=>miniCategory==='all'||s.category_id===miniCategory);
@@ -127,6 +162,8 @@ export default function OurMusic({session,active=true}:{session:Session;active?:
   const target=tracks[(next+tracks.length)%tracks.length];
   if(target)void playSong(target);
  }
+ stepRef.current=(direction)=>step(direction);
+ publishRef.current=publish;
  const modeControls=<div className="music-play-modes"><button type="button" title={shuffle?'Shuffle on':'Shuffle off'} aria-label="Toggle shuffle" aria-pressed={shuffle} className={shuffle?'mode-active':''} onClick={()=>setModes(repeatMode,!shuffle)}><Shuffle size={17}/></button><button type="button" title={repeatMode==='off'?'Repeat off':repeatMode==='one'?'Repeat song':'Loop library'} aria-label="Change repeat mode" className={repeatMode!=='off'?'mode-active':''} onClick={()=>setModes(repeatMode==='off'?'one':repeatMode==='one'?'all':'off',shuffle)}>{repeatMode==='one'?<Repeat1 size={17}/>:<Repeat size={17}/>}</button><small>{repeatMode==='one'?'Song':repeatMode==='all'?'Library':'Off'}</small></div>;
  const miniSongs=songs.filter(s=>(miniCategory==='all'||s.category_id===miniCategory)&&`${s.title} ${s.artist}`.toLowerCase().includes(miniSearch.toLowerCase()));
  async function removeSong(song:Song){if(!supabase||song.uploaded_by!==session.user.id||!window.confirm('Delete this song permanently from the shared library?'))return;
@@ -146,6 +183,6 @@ export default function OurMusic({session,active=true}:{session:Session;active?:
  {active?<div className="music-player card"><div className="music-player-cover"><Music2 size={26}/></div><div className="music-player-details"><strong>{current?.title||'Choose a song'}</strong><small>{current?.artist||'Your shared music player'}</small></div><div className="music-player-controls"><button disabled={!current} aria-label="Previous song" onClick={()=>step(-1)}><SkipBack size={18}/></button><button disabled={!current} aria-label={playing?'Pause':'Play'} onClick={()=>{if(playing)audio.current?.pause();else audio.current?.play().catch(()=>setMessage('Audio playback was blocked.'))}}>{playing?<Pause size={20}/>:<Play size={20}/>}</button><button disabled={!current} aria-label="Next song" onClick={()=>step(1)}><SkipForward size={18}/></button></div>{modeControls}<div className="music-player-seek"><small>{time(position)}</small><input aria-label="Seek audio" type="range" min={0} max={Math.max(1,duration)} value={Math.min(position,Math.max(1,duration))} disabled={!current} onChange={e=>{if(audio.current){audio.current.currentTime=Number(e.target.value);if(togetherRef.current)void publish(currentRef.current?.id||null,!audio.current.paused,Number(e.target.value))}}}/><small>{time(duration)}</small></div><div className="music-volume-control"><button type="button" aria-label={muted?"Unmute":"Mute"} onClick={()=>syncVolume(volume,!muted)}><Volume2 size={17}/></button><input type="range" aria-label="Music volume" min="0" max="1" step="0.01" value={muted?0:volume} onChange={e=>syncVolume(Number(e.target.value),false)}/><small>{Math.round((muted?0:volume)*100)}%</small></div></div> :current && playing ? createPortal(<div className="music-floating-wrap">
  {libraryOpen&&<section className="music-floating-library card" role="dialog" aria-label="Music library"><div className="music-floating-head"><strong>Music Library</strong><button aria-label="Close music library" onClick={()=>setLibraryOpen(false)}><X size={18}/></button></div><input aria-label="Search your music library" placeholder="Search songs or artists" value={miniSearch} onChange={e=>setMiniSearch(e.target.value)}/><select aria-label="Filter music category" value={miniCategory} onChange={e=>setMiniCategory(e.target.value)}><option value="all">All Songs</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select><div className="music-floating-list">{miniSongs.map(song=><button key={song.id} className={'music-floating-track '+(song.id===current?.id?'selected':'')} onClick={()=>void playSong(song)}><Music2 size={17}/><span><strong>{song.title}</strong><small>{song.artist||'Unknown artist'}</small></span>{song.id===current?.id&&playing?<Pause size={16}/>:<Play size={16}/>}</button>)}{!miniSongs.length&&<p>No songs found.</p>}</div></section>}
  <div className="music-player card music-floating-player"><button className="music-floating-library-toggle" onClick={()=>setLibraryOpen(v=>!v)} aria-label="Open music library" aria-expanded={libraryOpen}>{libraryOpen?<ChevronUp size={18}/>:<ListMusic size={18}/>}</button><div className="music-player-details"><strong>{current?.title||"Our Music"}</strong><small>{current?.artist||"Music continues while browsing"}</small></div><div className="music-player-controls"><button disabled={!current} onClick={()=>step(-1)} aria-label="Previous song"><SkipBack size={17}/></button><button disabled={!current} onClick={()=>playing?audio.current?.pause():void audio.current?.play()} aria-label="Play or pause">{playing?<Pause size={18}/>:<Play size={18}/>}</button><button disabled={!current} onClick={()=>step(1)} aria-label="Next song"><SkipForward size={17}/></button></div>{modeControls}<div className="music-volume-control"><button onClick={()=>syncVolume(volume,!muted)} aria-label="Mute or unmute"><Volume2 size={16}/></button><input type="range" min="0" max="1" step="0.01" aria-label="Music volume" value={muted?0:volume} onChange={e=>syncVolume(Number(e.target.value),false)}/></div></div></div>,document.body) : null}
- <audio ref={audio} src={url||undefined} preload="metadata" onPlay={()=>{setPlaying(true);if(togetherRef.current&&!applying.current)void publish(currentRef.current?.id||null,true,audio.current?.currentTime||0)}} onPause={()=>{setPlaying(false);if(togetherRef.current&&!applying.current)void publish(currentRef.current?.id||null,false,audio.current?.currentTime||0)}} onTimeUpdate={e=>setPosition(e.currentTarget.currentTime)} onLoadedMetadata={e=>setDuration(e.currentTarget.duration)} onEnded={()=>step(1,true)} onError={()=>{if(url)setMessage('Unable to play this file. Check its format or storage access.')}}/>
+ <audio ref={audio} src={url||undefined} preload="metadata" onLoadStart={e=>applyAudioVolume(e.currentTarget)} onCanPlay={e=>applyAudioVolume(e.currentTarget)} onPlay={()=>{setPlaying(true);if(togetherRef.current&&!applying.current)void publish(currentRef.current?.id||null,true,audio.current?.currentTime||0)}} onPause={()=>{setPlaying(false);if(togetherRef.current&&!applying.current)void publish(currentRef.current?.id||null,false,audio.current?.currentTime||0)}} onTimeUpdate={e=>setPosition(e.currentTarget.currentTime)} onLoadedMetadata={e=>setDuration(e.currentTarget.duration)} onEnded={()=>step(1,true)} onError={()=>{if(url)setMessage('Unable to play this file. Check its format or storage access.')}}/>
  </>}{message&&<p className="message" role="status">{message}</p>}<p className="music-disclaimer">Only upload audio you own or are licensed to store and share. Join Listen Together to share playback with your partner. Browser autoplay restrictions and buffering can affect synchronization.</p></div>
 }
