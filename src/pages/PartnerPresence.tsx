@@ -64,14 +64,15 @@ export default function PartnerPresence({session,visible,compact=false}:{session
  if(!visible||people.length<2)return null;
  return <section className={compact?"partner-presence-compact":"partner-presence-card card"} aria-label="Partner connection">
   {!compact&&<div className="partner-presence-heading"><div><h2><Users size={19}/> Together</h2><p>Your connected space</p></div><span className="partner-presence-connected"><Heart size={14}/> Connected</span></div>}
-  <div className="partner-presence-people">{people.map((person,index)=>
+  <div className="partner-presence-people">{people.map((person)=>
    <div className="partner-presence-person" key={person.user_id}>
     <div className="partner-presence-avatar">{avatars[person.user_id]?<img src={avatars[person.user_id]} alt={`${person.nickname||person.username}'s avatar`}/>:<span>{initial(person.username)}</span>}</div>
     <strong>{person.user_id===session.user.id?'You':person.nickname||person.username}</strong>
     {!compact&&<small>@{person.username}</small>}
     <span className="partner-presence-status"><i className={connected&&online.includes(person.user_id)?'online':'offline'}/>{!connected?'Status unavailable':online.includes(person.user_id)?'Online':'Offline'}</span>
-    {index===0&&<span className="partner-presence-heart" aria-hidden="true"><Heart size={18}/></span>}
+
    </div>)}
+   <span className="partner-presence-heart" aria-hidden="true"><Heart size={18}/></span>
   </div>
   {error&&<small className="partner-presence-note">{error}</small>}
  </section>;
