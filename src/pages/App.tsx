@@ -16,7 +16,7 @@ import LocationMap from './LocationMap';
 import {Component,useEffect,useRef,useState} from 'react';
 import type {ReactNode,ErrorInfo} from 'react';
 import {NavLink,Routes,Route,Navigate,useNavigate,useLocation} from 'react-router-dom';
-import {CalendarDays,Heart,House,Wallet,NotebookPen,LogOut,Sun,ArrowRight,Camera,MapPin,Upload,Settings2,Clock3,RefreshCw,Trash2,Copy,ShieldCheck,UserPlus,UserRound,Settings,ChevronDown,X,Save,ClipboardList,Activity,Menu} from 'lucide-react';
+import {CalendarDays,Heart,House,Wallet,NotebookPen,LogOut,Sun,ArrowRight,Camera,MapPin,Upload,Settings2,Clock3,RefreshCw,Trash2,Copy,ShieldCheck,UserPlus,UserRound,Settings,ChevronDown,X,Save,ClipboardList,Activity,Menu,Users} from 'lucide-react';
 import type {Session} from '@supabase/supabase-js';
 import {supabase} from '../lib/supabase';
 import {MySpaceSection,MySpaceDashboard} from './MySpace';
