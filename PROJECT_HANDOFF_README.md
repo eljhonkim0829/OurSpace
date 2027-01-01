@@ -9,3 +9,6 @@ Family requirements: private circles up to 18, user-defined nickname/relationshi
 Implemented family stages: 030_family_circle_foundation.sql with membership and invitation RPCs; 031_family_presence_history.sql adds membership history with RLS; FamilyMembersPanel shows online members and read-only history. Current UI still contains coming-soon placeholders for unimplemented family modules. Family Circle SQL permissions needed repair in earlier deployment; 031 includes SELECT grants while retaining RLS. Do not assume all prior production migrations were applied: check Supabase migration history.
 
 Next: test 031 with two accounts, then implement family daily photos with per-member 24h expiry, private storage access, and file cleanup. Add each major module with proper RLS, tests, and migration. Group/private chat must protect DMs even from admins; family activity feed must never log DM content or precise location trails.
+
+## v5.2 Family Home (2027-01-01)
+New `src/pages/FamilyHome.tsx` and `supabase/032_family_home_daily_moments.sql`. Family Home, private individual 24-hour photos, family profile editing, family notes, and note creation timestamps. Read `UPDATE_NOTES_V5_2.md` for setup and limitations. Family photo Storage physical cleanup and the remaining family modules are unfinished. v5.1.2 sticky Members header/drawer must remain working.
