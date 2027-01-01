@@ -750,3 +750,8 @@ body > .partner-cursor { position:fixed!important; z-index:2147483000!important;
 .reminders-page>.message{padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel,var(--card));color:var(--ink)}
 .reminder-composer .primary{margin-top:10px;min-height:46px}
 .reminder-composer textarea:focus-visible,.reminder-mood:focus-visible{outline:2px solid var(--accent,var(--ink));outline-offset:3px}
+
+/* v4.8: compact photo avatar for the Us navigation item */
+.us-sidebar-link{display:flex;align-items:center;gap:10px;min-height:44px}
+.us-sidebar-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--panel,#e6ede5);border:1px solid var(--line,#dbe4da);color:var(--ink,#344739)}
+.us-sidebar-avatar img{width:100%;height:100%;object-fit:cover;display:block}
