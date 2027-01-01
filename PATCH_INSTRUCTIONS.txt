@@ -1,0 +1,5 @@
+v5.0 Family Circle - changed/new files only.
+Upload each file to the same relative path in your GitHub repository.
+SQL migration (if present) must be run in Supabase SQL Editor before using Family Circle.
+Do not delete any existing files unless explicitly instructed.
+Removed files compared with original: 

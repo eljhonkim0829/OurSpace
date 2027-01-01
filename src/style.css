@@ -781,3 +781,19 @@ body > .partner-cursor { position:fixed!important; z-index:2147483000!important;
 @keyframes soap-note-appear{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
 @media(max-width:760px){.reminder-travel{width:95px;height:95px;left:-120px}.reminder-travel.reverse{left:auto;right:-120px}.soap-bubble-symbol{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.reminder-travel,.reminder-travel.reverse{animation:none!important;left:auto;right:20px;top:25%!important}.floating-reminder-bubble{animation:none!important}.reminder-pop-message{animation:none!important}}
+
+/* v5.0 Family Circle foundation */
+.family-space{display:grid;gap:22px;max-width:1160px;margin:0 auto;padding-bottom:48px}
+.family-space .card{min-width:0}
+.family-hero{display:flex;align-items:center;gap:24px}
+.family-emblem{width:90px;height:90px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:var(--surface-2,var(--panel,#eee));border:2px solid var(--border,#ddd)}
+.family-count,.family-role{display:inline-flex;font-size:.8rem;opacity:.8;margin-top:8px}
+.family-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.family-members-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:18px}
+.family-member{min-width:0;padding:20px 12px;border:1px solid var(--border,#ddd);border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--surface-2,transparent)}
+.family-member-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;font-weight:700;background:var(--accent-soft,#e6ddea);border:2px solid var(--border,#ddd)}
+.family-member small{overflow-wrap:anywhere}.family-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.family-two-col .card,.family-form{display:flex;flex-direction:column;gap:14px}
+.family-space label{display:flex;flex-direction:column;gap:8px}.family-space input,.family-space select{width:100%;min-width:0}
+.family-mode{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.family-code{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.family-code code{overflow-wrap:anywhere}
+@media(max-width:720px){.family-two-col{grid-template-columns:1fr}.family-hero{flex-direction:column;align-items:flex-start}.family-members-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

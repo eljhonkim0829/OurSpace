@@ -95,3 +95,6 @@ Reminders page and floating bubbles previously reused a Supabase Realtime channe
 
 ## v4.8.2
 Reminder channel crash addressed by polling (30s while visible); bubble error overlay hidden; reminder layout widened. Verify on Vercel and both partner accounts.
+
+## v5.0 Family Circle foundation
+Added `src/pages/FamilySpace.tsx`, route/sidebar wiring in `src/pages/App.tsx`, styles in `src/style.css`, and `supabase/030_family_circle_foundation.sql`. Run SQL before using Family Space. Current functionality: create/join family, invite code, directory, nickname/relationship editing, non-owner leave. Up to 18 members. **All other Family Space features remain planned, not implemented.** See README_V5_0.md. Do not expose couple data to family members.
