@@ -1,7 +1,9 @@
-# v5.4.1 Family Plan layout repair
+# Reminder recipient filtering — targeted patch
 
-Replace `src/pages/FamilyPlan.tsx` and `src/style.css` in the GitHub project.
+Apply `src/pages/OurReminders.tsx` to the matching GitHub path. No SQL migration required.
 
-Cause: the Family Plan component used nested HTML `main` and `header` tags that inherited global application shell rules. Replaced those wrappers with page-specific `div` elements and added scoped responsive styles to prevent narrow-column layout, fixed header height, and overlapping controls.
+The floating reminder component now excludes records whose `created_by` equals the signed-in user's ID. The author can still view and manage reminders on the Our Reminders page; their own reminder will not float for them. The partner can still receive it.
 
-No Supabase migration. Existing tasks and data unchanged. Verify on desktop and mobile after Vercel deployment.
+This patch does not implement Family Music, Family Chats, or Family Reminders. Family recipients will need explicit family-scoped permissions and author filtering in their own module.
+
+Build verification was not completed: dependency installation timed out. Test with both partner accounts after deployment.

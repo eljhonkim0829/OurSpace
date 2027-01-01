@@ -16,7 +16,9 @@ export function ReminderBubbles({session}:{session:Session}){
  const [coords,setCoords]=useState({x:100,y:120});const movingRef=useRef<HTMLDivElement|null>(null);
  const [burst,setBurst]=useState(false);
  const [reduced,setReduced]=useState(false);
- const itemsRef=useRef(items);itemsRef.current=items;
+ // A reminder is a surprise for the recipient, never for its author.
+ const eligibleItems=items.filter(item=>item.created_by!==session.user.id);
+ const itemsRef=useRef(eligibleItems);itemsRef.current=eligibleItems;
  const last=useRef('');const velocity=useRef({x:1.9,y:1.5});
  const position=useRef({x:100,y:120});const start=useRef(0);
  const [cycle,setCycle]=useState(0);
