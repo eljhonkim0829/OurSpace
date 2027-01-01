@@ -1,7 +1,7 @@
-# v5.1.2 — Family members in sticky header
+# v5.4.1 Family Plan layout repair
 
-Replace the three files at their original paths. Based on v5.1.1. No SQL migration.
+Replace `src/pages/FamilyPlan.tsx` and `src/style.css` in the GitHub project.
 
-The Members button appears only on /family-space and its subroutes, remains in the sticky header, and opens the existing Members/History drawer. On future family placeholder pages, the button takes you to Family Circle management and opens the drawer. On narrow screens the label is hidden but the icon remains.
+Cause: the Family Plan component used nested HTML `main` and `header` tags that inherited global application shell rules. Replaced those wrappers with page-specific `div` elements and added scoped responsive styles to prevent narrow-column layout, fixed header height, and overlapping controls.
 
-Verify Vercel build, test drawer on desktop/mobile, test non-family pages do not show button.
+No Supabase migration. Existing tasks and data unchanged. Verify on desktop and mobile after Vercel deployment.
