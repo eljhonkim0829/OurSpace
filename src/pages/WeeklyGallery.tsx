@@ -12,6 +12,7 @@ function remaining(iso:string){const ms=Math.max(0,new Date(iso).getTime()-Date.
 export default function WeeklyGallery({session,coupleId,members}:{session:Session;coupleId:string;members:Member[]}){
  const [photos,setPhotos]=useState<Photo[]>([]),[urls,setUrls]=useState<Record<string,string>>({}),[imageErrors,setImageErrors]=useState<Record<string,string>>({}),[preview,setPreview]=useState<{src:string;caption:string}|null>(null);
  const [confirmDelete,setConfirmDelete]=useState<Photo|null>(null);
+ const [storageDiagnostic,setStorageDiagnostic]=useState('');const [checkingStorage,setCheckingStorage]=useState(false);
  const [caption,setCaption]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[downloading,setDownloading]=useState<string|null>(null),[retrying,setRetrying]=useState<string|null>(null),[tick,setTick]=useState(0);
  const me=session.user.id;
  async function reload(){if(!supabase)return;const {data,error}=await supabase.from('weekly_gallery_photos').select('*').eq('couple_id',coupleId).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false});if(error)setMessage(error.message);else setPhotos(data||[])}
@@ -37,6 +38,19 @@ export default function WeeklyGallery({session,coupleId,members}:{session:Sessio
   const deleted=await supabase.storage.from(BUCKET).remove([photo.photo_path]);if(deleted.error)setMessage('Gallery entry removed, but storage cleanup needs attention: '+deleted.error.message);
   await reload();setConfirmDelete(null);if(!deleted.error)setMessage('Photo deleted from your gallery.');
  }catch(e){setMessage('Delete failed: '+(e instanceof Error?e.message:String(e)))}finally{setBusy(false)}}
+ async function checkStorageAccess(){
+  if(!supabase)return;
+  setCheckingStorage(true);setStorageDiagnostic('Checking access to your private gallery folder…');
+  try{
+   const prefix=`${coupleId}/weekly/${me}`;
+   const {data,error}=await supabase.storage.from(BUCKET).list(prefix,{limit:100});
+   if(error)throw error;
+   const own=photos.filter(p=>p.user_id===me);
+   const found=own.filter(p=>data?.some(item=>p.photo_path.endsWith('/'+item.name))).length;
+   setStorageDiagnostic(`Authenticated Storage listing succeeded. Found ${found} of ${own.length} your current gallery files. If previews still show Object not found, the Storage signed-URL authorization needs investigation.`);
+  }catch(e){setStorageDiagnostic('Authenticated Storage listing failed: '+(e instanceof Error?e.message:String(e))+'. Your files have not been changed.');}
+  finally{setCheckingStorage(false)}
+ }
  async function download(photo:Photo){
   if(!supabase||downloading)return;
   setDownloading(photo.id);setMessage('Downloading original photo…');
@@ -51,6 +65,7 @@ export default function WeeklyGallery({session,coupleId,members}:{session:Sessio
  }
  return <section className="card weekly-gallery"><div className="section-head"><div><h2><Camera size={22}/> Our Moments · 7 days</h2><p>Two private galleries, up to eight original photos each. Every photo has its own 7-day timer.</p></div></div>
  <div className="weekly-upload"><input aria-label="Optional weekly photo caption" maxLength={140} placeholder="A little caption (optional)" value={caption} onChange={e=>setCaption(e.target.value)}/><label className="primary upload-small"><ImagePlus size={15}/> + Add photos<input hidden multiple type="file" accept="image/jpeg,image/png,image/webp" disabled={busy||photos.filter(x=>x.user_id===me).length>=8} onChange={e=>{void upload(e.target.files);e.target.value=''}}/></label></div>
+ <div className="gallery-diagnostics"><button type="button" className="soft-button" disabled={checkingStorage} onClick={()=>void checkStorageAccess()}>{checkingStorage?"Checking private Storage…":"Check gallery access"}</button>{storageDiagnostic&&<p role="status" aria-live="polite">{storageDiagnostic}</p>}</div>
  <small className="hint">Original files retained · maximum 20 MB per photo · expires after 7 days · download before expiry to keep a copy.</small>
  {members.map(member=>{const items=photos.filter(x=>x.user_id===member.user_id);return <div className="weekly-person" key={member.user_id}><div className="weekly-person-head"><h3>{member.user_id===me?'Your gallery':`${member.nickname}'s gallery`}</h3><span>{items.length}/8 photos</span></div><div className="weekly-grid">{items.map(photo=><article className="weekly-tile" key={photo.id}><div className="weekly-photo">{urls[photo.photo_path]?<button type="button" className="photo-preview-trigger" onClick={()=>setPreview({src:urls[photo.photo_path],caption:photo.caption||'Our Moment'})} aria-label="Open full-size gallery photo"><img src={urls[photo.photo_path]} alt={photo.caption||'Weekly photo'} loading="lazy" onError={()=>setImageErrors(prev=>({...prev,[photo.photo_path]:'Photo could not be displayed.'}))}/></button>:<div className="photo-load-failure" role="status">{imageErrors[photo.photo_path]||'Loading photo…'}{imageErrors[photo.photo_path]&&<button type="button" className="soft-button" onClick={()=>{setRetrying(photo.photo_path);setTick(x=>x+1)}}>{retrying===photo.photo_path?'Retrying…':'Retry'}</button>}</div>}</div><div className="weekly-info"><strong title={photo.caption}>{photo.caption||'A little moment ♡'}</strong><small><Clock3 size={12}/> {remaining(photo.expires_at)}</small><div className="weekly-actions"><button type="button" disabled={!!downloading} onClick={()=>void download(photo)} title="Download original"><Download size={15}/> {downloading===photo.id?'Downloading…':'Original'}</button>{photo.user_id===me&&<button type="button" disabled={busy} onClick={()=>{setMessage('');setConfirmDelete(photo)}} title="Delete photo" aria-label="Delete photo"><Trash2 size={15}/></button>}</div></div></article>)}{items.length===0&&<div className="weekly-empty">No photos yet ♡</div>}</div></div>})}
  {confirmDelete&&<div className="gallery-confirm-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy)setConfirmDelete(null)}}>
