@@ -1,15 +1,16 @@
 import {useEffect,useMemo,useState} from 'react';
 import type {Session} from '@supabase/supabase-js';
-import {ChevronDown,ChevronUp,Users,History,RefreshCw} from 'lucide-react';
+import {X,Users,History,RefreshCw} from 'lucide-react';
 import {supabase} from '../lib/supabase';
+import {createPortal} from 'react-dom';
 export type FamilyMember={family_id:string;user_id:string;nickname:string;relationship_label:string;access_role:string};
 type FamilyEvent={id:number;family_id:string;actor_id:string|null;action:string;occurred_at:string};
 const labels:Record<string,string>={family_created:'created the Family Circle',member_joined:'joined the family',member_left:'left the family',identity_updated:'updated their family profile'};
-export default function FamilyMembersPanel({familyId,members,session}:{familyId:string;members:FamilyMember[];session:Session}){
+export default function FamilyMembersPanel({familyId,members,session,open,onClose}:{familyId:string;members:FamilyMember[];session:Session;open:boolean;onClose:()=>void}){
  const [present,setPresent]=useState<string[]>([]);
  const [events,setEvents]=useState<FamilyEvent[]>([]);
  const [error,setError]=useState('');
- const [expanded,setExpanded]=useState(true);
+
  const [selected,setSelected]=useState<string|null>(null);
  const [tab,setTab]=useState<'members'|'history'>('members');
  const online=useMemo(()=>new Set(present),[present]);
@@ -37,10 +38,11 @@ export default function FamilyMembersPanel({familyId,members,session}:{familyId:
   });
   return()=>{void client.removeChannel(channel)};
  },[familyId,session.user.id]);
- return <aside className="family-right-panel card" aria-label="Family members and history">
-  <button type="button" className="family-panel-toggle soft-button" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded}><Users size={17}/> Family Members <span>{online.size} online</span>{expanded?<ChevronUp size={16}/>:<ChevronDown size={16}/>}</button>
-  {expanded&&<><div className="family-panel-tabs" role="group" aria-label="Family sidebar views"><button type="button" className={tab==='members'?'active':''} onClick={()=>setTab('members')}>Members</button><button type="button" className={tab==='history'?'active':''} onClick={()=>setTab('history')}><History size={14}/> History</button></div>
+ useEffect(()=>{if(!open)return;const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape')onClose()};document.addEventListener('keydown',onKey);return()=>document.removeEventListener('keydown',onKey)},[open,onClose]);
+ if(!open)return null;
+ return createPortal(<div className="family-drawer-root"><button type="button" className="family-drawer-backdrop" onClick={onClose} aria-label="Close family members panel"/><aside className="family-right-panel family-slide-drawer" role="dialog" aria-modal="true" aria-label="Family members and history">
+  <div className="family-drawer-header"><div><strong>Family Members</strong><small>{online.size} online · {members.length} members</small></div><button type="button" className="family-drawer-close" onClick={onClose} aria-label="Close panel"><X size={20}/></button></div>
+  <div className="family-panel-tabs" role="group" aria-label="Family sidebar views"><button type="button" className={tab==='members'?'active':''} onClick={()=>setTab('members')}><Users size={15}/> Members</button><button type="button" className={tab==='history'?'active':''} onClick={()=>setTab('history')}><History size={15}/> History</button></div>
   {tab==='members'?<div className="family-panel-list">{members.map(m=><div key={m.user_id}><button type="button" className="family-panel-person" onClick={()=>setSelected(v=>v===m.user_id?null:m.user_id)} aria-expanded={selected===m.user_id}><span className="family-panel-avatar">{m.nickname.slice(0,1).toUpperCase()}<i className={online.has(m.user_id)?'online':'offline'}/></span><span><strong>{m.nickname}</strong><small>{m.relationship_label} · {online.has(m.user_id)?'Online':'Offline'}</small></span></button>{selected===m.user_id&&<div className="family-panel-detail"><small>{m.access_role}{m.user_id===session.user.id?' · You':''}</small><p>Private family chat will be available in the Family Chats release.</p></div>}</div>)}</div>:<div className="family-panel-history">{error?<p role="alert">History unavailable: {error}</p>:events.length===0?<p>No family activity yet.</p>:events.map(e=><div key={e.id} className="family-history-entry"><strong>{members.find(m=>m.user_id===e.actor_id)?.nickname||'A family member'}</strong> {labels[e.action]||'updated the family'}<small>{new Date(e.occurred_at).toLocaleString()}</small></div>)}<button type="button" className="soft-button" onClick={()=>setTab('members')}><RefreshCw size={14}/> Members</button></div>}
-  </>}
- </aside>
+ </aside></div>,document.body);
 }
