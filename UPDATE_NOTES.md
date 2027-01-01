@@ -1,11 +1,12 @@
-# v4.8.3 Living Reminder Bubbles
+# Bubble always-on patch + Family Space implementation handoff
 
-Changed files only. Copy `src/pages/OurReminders.tsx` and `src/style.css` into the same paths in your GitHub repository.
+This ZIP is NOT the complete Family Space implementation. It contains the requested always-on reminder bubble behavior and a detailed Family Space architecture handoff. Do not treat the family specification as deployed code.
 
-- Translucent soap-bubble styling with highlights and iridescent edges.
-- Cross-screen travel, random left/right entry, gentle drifting and variable speeds.
-- Tap/click to burst and reveal the reminder in a readable note.
-- Mobile sizing and reduced-motion alternative.
-- Existing 20-second to 3-minute randomized schedule, shared reminders and 30-second polling remain unchanged.
+## Changed source
+- src/pages/OurReminders.tsx: removes the bubble frequency/off switch; reminders appear at randomized 20-second to 3-minute intervals whenever shared reminders exist.
 
-No SQL migration required. Verify in Vercel and on Android Chrome. Browser throttling can delay bubbles in background tabs.
+## Family Space
+See FAMILY_SPACE_IMPLEMENTATION_SPEC.md. A secure 18-member family platform requires schema, RLS, auth/invitations, media, group/DM messaging, music, and multi-account tests before release.
+
+## Apply
+Replace src/pages/OurReminders.tsx in your existing v4.8.3 project. No SQL migration for this patch.
