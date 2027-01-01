@@ -741,3 +741,12 @@ body > .partner-cursor { position:fixed!important; z-index:2147483000!important;
 .our-plan-actions{display:flex;align-items:center;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:auto}.plan-status-label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.plan-status-label select{max-width:160px;min-height:40px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
 .plan-item-in_progress{border-left:4px solid var(--accent)!important}.plan-item-finished{opacity:.84;border-left:4px solid var(--accent)!important}.plan-item-not_started{border-left:4px solid var(--line)!important}
 @media(max-width:620px){.myspace-list .myspace-card-grid,.our-plan-list{grid-template-columns:1fr}.myspace-notepad{min-height:145px;padding:18px}.our-plan-item{padding:18px}}
+
+/* v4.7: visible, readable reminder states */
+.reminder-empty{display:grid;gap:12px;align-content:start;min-height:180px;padding:clamp(22px,4vw,36px)!important}
+.reminder-empty h2{margin:0;color:var(--ink)}
+.reminder-empty p{margin:0;color:var(--muted);max-width:60ch;overflow-wrap:anywhere}
+.reminder-empty button{justify-self:start;min-height:44px}
+.reminders-page>.message{padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel,var(--card));color:var(--ink)}
+.reminder-composer .primary{margin-top:10px;min-height:46px}
+.reminder-composer textarea:focus-visible,.reminder-mood:focus-visible{outline:2px solid var(--accent,var(--ink));outline-offset:3px}

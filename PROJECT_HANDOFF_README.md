@@ -83,3 +83,9 @@ Our Wallet and global Little Reminder Bubbles added. Run `supabase/028_wallet_re
 - Shared Our Plan to-dos have statuses Not started / In progress / Finished.
 - Run the migration before deploying. Verify mobile layout and Supabase writes. Do not overwrite the working private photo Storage fixes.
 - Future games (Doodle, Guess the Word, Chess, Checkers) remain deferred.
+
+## v4.7 update
+- Reminder page now displays loading, missing-couple, and Supabase error states with Retry rather than appearing blank.
+- Reminder bubbles tolerate blocked localStorage.
+- New cats/heart-planet favicon in `public/`, linked in `index.html`.
+- Confirm `supabase/028_wallet_reminders.sql` is applied; full build and live verification pending.
