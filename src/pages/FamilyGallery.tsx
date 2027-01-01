@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useState} from 'react';
 import type {FormEvent} from 'react';
 import type {Session} from '@supabase/supabase-js';
-import {Camera,Download,MapPin,RefreshCw,Trash2} from 'lucide-react';
+import {Camera,Download,MapPin,RefreshCw,Trash2,ZoomIn,ZoomOut,X,RotateCcw} from 'lucide-react';
 import {supabase} from '../lib/supabase';
 
 type Family={id:string;name:string};
@@ -13,6 +13,7 @@ const err=(e:unknown)=>e instanceof Error?e.message:String(e);
 export default function FamilyGallery({session}:{session:Session}){
  const [families,setFamilies]=useState<Family[]>([]),[familyId,setFamilyId]=useState(''),[members,setMembers]=useState<Member[]>([]),[photos,setPhotos]=useState<Photo[]>([]);
  const [kind,setKind]=useState<'pictures'|'places'>('pictures'),[urls,setUrls]=useState<Record<string,string>>({}),[file,setFile]=useState<File|null>(null);
+ const [preview,setPreview]=useState<Photo|null>(null),[zoom,setZoom]=useState(1),[pendingDelete,setPendingDelete]=useState<Photo|null>(null);
  const [caption,setCaption]=useState(''),[place,setPlace]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const loadFamilies=useCallback(async()=>{
   if(!supabase)return;
@@ -64,14 +65,15 @@ export default function FamilyGallery({session}:{session:Session}){
   const url=URL.createObjectURL(response.data);const a=document.createElement('a');a.href=url;a.download=photo.photo_path.split('/').pop()||'family-photo';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),60000);
  };
  const remove=async(photo:Photo)=>{
-  if(!supabase||photo.user_id!==session.user.id||!window.confirm('Permanently delete this family photo?'))return;
+  if(!supabase||photo.user_id!==session.user.id)return;
   setBusy(true);setError('');
   const result=await supabase.from('family_gallery_photos').delete().eq('id',photo.id).eq('user_id',session.user.id);
   if(result.error){setError(result.error.message);setBusy(false);return;}
   const fileResult=await supabase.storage.from(BUCKET).remove([photo.photo_path]);
   if(fileResult.error)setError('Photo removed from gallery, but Storage cleanup failed: '+fileResult.error.message);
-  await refresh();setBusy(false);
+  await refresh();setPendingDelete(null);setBusy(false);
  };
+ useEffect(()=>{if(!preview&&!pendingDelete)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setPreview(null);setPendingDelete(null)}};document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key)},[preview,pendingDelete]);
  return <section className="card family-gallery-page">
   <div className="eyebrow">MY FAMILY SPACE</div><h1>Family Gallery ♡</h1><p>Our week in pictures. Original files, shared privately for seven days.</p>
   {loading?<p>Loading your families...</p>:!families.length?<p>Join or create a Family Circle to share photos.</p>:<>
@@ -87,10 +89,12 @@ export default function FamilyGallery({session}:{session:Session}){
    {error&&<p role="alert" className="family-gallery-error">{error} <button type="button" onClick={()=>void refresh()}><RefreshCw size={14}/> Retry</button></p>}
    {notice&&<p role="status">{notice}</p>}
    <div className="family-gallery-grid">{visible.map(photo=><article className="family-gallery-card" key={photo.id}>
-    <div className="family-gallery-image">{urls[photo.photo_path]?<a href={urls[photo.photo_path]} target="_blank" rel="noreferrer"><img src={urls[photo.photo_path]} alt={photo.caption||'Family photo'}/></a>:<span>Preview unavailable · Original download may still work</span>}</div>
+    <div className="family-gallery-image">{urls[photo.photo_path]?<button type="button" className="family-gallery-preview-trigger" onClick={()=>{setPreview(photo);setZoom(1)}} aria-label="View photo inside gallery"><img src={urls[photo.photo_path]} alt={photo.caption||'Family photo'}/></button>:<span>Preview unavailable · Original download may still work</span>}</div>
     <div className="family-gallery-info"><strong>{members.find(m=>m.user_id===photo.user_id)?.nickname||'Family member'}</strong>{photo.place_name&&<p><MapPin size={14}/>{photo.place_name}</p>}{photo.caption&&<p>{photo.caption}</p>}<small>Shared {new Date(photo.created_at).toLocaleString()} · Expires {new Date(photo.expires_at).toLocaleString()}</small>
-    <div className="family-gallery-actions"><button type="button" onClick={()=>void download(photo)}><Download size={15}/> Original</button>{photo.user_id===session.user.id&&<button type="button" disabled={busy} onClick={()=>void remove(photo)}><Trash2 size={15}/> Delete</button>}</div></div>
+    <div className="family-gallery-actions"><button type="button" onClick={()=>void download(photo)}><Download size={15}/> Original</button>{photo.user_id===session.user.id&&<button type="button" disabled={busy} onClick={()=>setPendingDelete(photo)}><Trash2 size={15}/> Delete</button>}</div></div>
    </article>)}{!visible.length&&<p>No photos here yet. Be the first to share a memory ♡</p>}</div>
   </>}
+  {preview&&<div className="gallery-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setPreview(null)}}><section className="gallery-photo-modal" role="dialog" aria-modal="true" aria-label="Original photo preview"><div className="gallery-modal-toolbar"><strong>Original photo preview</strong><div><button type="button" onClick={()=>setZoom(z=>Math.max(1,z-.25))} aria-label="Zoom out"><ZoomOut size={18}/></button><span>{Math.round(zoom*100)}%</span><button type="button" onClick={()=>setZoom(z=>Math.min(5,z+.25))} aria-label="Zoom in"><ZoomIn size={18}/></button><button type="button" onClick={()=>setZoom(1)} aria-label="Reset zoom"><RotateCcw size={18}/></button><button type="button" onClick={()=>void download(preview)} aria-label="Download original"><Download size={18}/></button><button type="button" onClick={()=>setPreview(null)} aria-label="Close preview"><X size={20}/></button></div></div><div className="gallery-photo-stage" onWheel={e=>{e.preventDefault();setZoom(z=>Math.max(1,Math.min(5,z+(e.deltaY<0?.15:-.15))))}}>{urls[preview.photo_path]?<img src={urls[preview.photo_path]} style={{transform:`scale(${zoom})`}} alt={preview.caption||'Family photo'} draggable={false}/>:<p>Photo preview unavailable. Try Original download.</p>}</div><p>Use + / − or mouse wheel to zoom. Download keeps the original file.</p></section></div>}
+  {pendingDelete&&<div className="gallery-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy)setPendingDelete(null)}}><section className="gallery-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="gallery-delete-heading" aria-describedby="gallery-delete-desc"><div className="gallery-confirm-icon"><Trash2 size={23}/></div><h2 id="gallery-delete-heading">Delete this family photo?</h2><p id="gallery-delete-desc">This permanently removes the photo from Family Gallery and cannot be undone.</p><div className="gallery-confirm-actions"><button type="button" disabled={busy} onClick={()=>setPendingDelete(null)}>Cancel</button><button type="button" className="gallery-confirm-danger" disabled={busy} onClick={()=>void remove(pendingDelete)}>{busy?'Deleting…':'Delete photo'}</button></div></section></div>}
  </section>;
 }
