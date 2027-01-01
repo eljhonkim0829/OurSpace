@@ -89,3 +89,6 @@ Our Wallet and global Little Reminder Bubbles added. Run `supabase/028_wallet_re
 - Reminder bubbles tolerate blocked localStorage.
 - New cats/heart-planet favicon in `public/`, linked in `index.html`.
 - Confirm `supabase/028_wallet_reminders.sql` is applied; full build and live verification pending.
+
+## v4.8.1 Realtime correction
+Reminders page and floating bubbles previously reused a Supabase Realtime channel name, triggering callbacks-after-subscribe crash. Unique channel identities added; verify on Vercel. See README_V4_8_1.md.
