@@ -11,6 +11,7 @@ const allowed=['image/jpeg','image/png','image/webp'];
 function remaining(iso:string){const ms=Math.max(0,new Date(iso).getTime()-Date.now());return ms?`${Math.floor(ms/86400000)}d ${Math.floor(ms%86400000/3600000)}h left`:'Expired'}
 export default function WeeklyGallery({session,coupleId,members}:{session:Session;coupleId:string;members:Member[]}){
  const [photos,setPhotos]=useState<Photo[]>([]),[urls,setUrls]=useState<Record<string,string>>({}),[imageErrors,setImageErrors]=useState<Record<string,string>>({}),[preview,setPreview]=useState<{src:string;caption:string}|null>(null);
+ const [confirmDelete,setConfirmDelete]=useState<Photo|null>(null);
  const [caption,setCaption]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[downloading,setDownloading]=useState<string|null>(null),[retrying,setRetrying]=useState<string|null>(null),[tick,setTick]=useState(0);
  const me=session.user.id;
  async function reload(){if(!supabase)return;const {data,error}=await supabase.from('weekly_gallery_photos').select('*').eq('couple_id',coupleId).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false});if(error)setMessage(error.message);else setPhotos(data||[])}
@@ -31,11 +32,11 @@ export default function WeeklyGallery({session,coupleId,members}:{session:Sessio
   }
   setCaption('');await reload();setMessage('Your photos were added in their original quality.');
  }catch(e){setMessage(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
- async function remove(photo:Photo){if(!supabase||photo.user_id!==me)return;setBusy(true);try{
+ async function remove(photo:Photo){if(!supabase||photo.user_id!==me||busy)return;setBusy(true);setMessage('Deleting photo…');try{
   const result=await supabase.from('weekly_gallery_photos').delete().eq('id',photo.id).eq('user_id',me);if(result.error)throw result.error;
   const deleted=await supabase.storage.from(BUCKET).remove([photo.photo_path]);if(deleted.error)setMessage('Gallery entry removed, but storage cleanup needs attention: '+deleted.error.message);
-  await reload();
- }catch(e){setMessage(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
+  await reload();setConfirmDelete(null);if(!deleted.error)setMessage('Photo deleted from your gallery.');
+ }catch(e){setMessage('Delete failed: '+(e instanceof Error?e.message:String(e)))}finally{setBusy(false)}}
  async function download(photo:Photo){
   if(!supabase||downloading)return;
   setDownloading(photo.id);setMessage('Downloading original photo…');
@@ -51,6 +52,18 @@ export default function WeeklyGallery({session,coupleId,members}:{session:Sessio
  return <section className="card weekly-gallery"><div className="section-head"><div><h2><Camera size={22}/> Our Moments · 7 days</h2><p>Two private galleries, up to eight original photos each. Every photo has its own 7-day timer.</p></div></div>
  <div className="weekly-upload"><input aria-label="Optional weekly photo caption" maxLength={140} placeholder="A little caption (optional)" value={caption} onChange={e=>setCaption(e.target.value)}/><label className="primary upload-small"><ImagePlus size={15}/> + Add photos<input hidden multiple type="file" accept="image/jpeg,image/png,image/webp" disabled={busy||photos.filter(x=>x.user_id===me).length>=8} onChange={e=>{void upload(e.target.files);e.target.value=''}}/></label></div>
  <small className="hint">Original files retained · maximum 20 MB per photo · expires after 7 days · download before expiry to keep a copy.</small>
- {members.map(member=>{const items=photos.filter(x=>x.user_id===member.user_id);return <div className="weekly-person" key={member.user_id}><div className="weekly-person-head"><h3>{member.user_id===me?'Your gallery':`${member.nickname}'s gallery`}</h3><span>{items.length}/8 photos</span></div><div className="weekly-grid">{items.map(photo=><article className="weekly-tile" key={photo.id}><div className="weekly-photo">{urls[photo.photo_path]?<button type="button" className="photo-preview-trigger" onClick={()=>setPreview({src:urls[photo.photo_path],caption:photo.caption||'Our Moment'})} aria-label="Open full-size gallery photo"><img src={urls[photo.photo_path]} alt={photo.caption||'Weekly photo'} loading="lazy" onError={()=>setImageErrors(prev=>({...prev,[photo.photo_path]:'Photo could not be displayed.'}))}/></button>:<div className="photo-load-failure" role="status">{imageErrors[photo.photo_path]||'Loading photo…'}{imageErrors[photo.photo_path]&&<button type="button" className="soft-button" onClick={()=>{setRetrying(photo.photo_path);setTick(x=>x+1)}}>{retrying===photo.photo_path?'Retrying…':'Retry'}</button>}</div>}</div><div className="weekly-info"><strong title={photo.caption}>{photo.caption||'A little moment ♡'}</strong><small><Clock3 size={12}/> {remaining(photo.expires_at)}</small><div className="weekly-actions"><button type="button" disabled={!!downloading} onClick={()=>void download(photo)} title="Download original"><Download size={15}/> {downloading===photo.id?'Downloading…':'Original'}</button>{photo.user_id===me&&<button type="button" disabled={busy} onClick={()=>void remove(photo)} title="Delete photo"><Trash2 size={15}/></button>}</div></div></article>)}{items.length===0&&<div className="weekly-empty">No photos yet ♡</div>}</div></div>})}
+ {members.map(member=>{const items=photos.filter(x=>x.user_id===member.user_id);return <div className="weekly-person" key={member.user_id}><div className="weekly-person-head"><h3>{member.user_id===me?'Your gallery':`${member.nickname}'s gallery`}</h3><span>{items.length}/8 photos</span></div><div className="weekly-grid">{items.map(photo=><article className="weekly-tile" key={photo.id}><div className="weekly-photo">{urls[photo.photo_path]?<button type="button" className="photo-preview-trigger" onClick={()=>setPreview({src:urls[photo.photo_path],caption:photo.caption||'Our Moment'})} aria-label="Open full-size gallery photo"><img src={urls[photo.photo_path]} alt={photo.caption||'Weekly photo'} loading="lazy" onError={()=>setImageErrors(prev=>({...prev,[photo.photo_path]:'Photo could not be displayed.'}))}/></button>:<div className="photo-load-failure" role="status">{imageErrors[photo.photo_path]||'Loading photo…'}{imageErrors[photo.photo_path]&&<button type="button" className="soft-button" onClick={()=>{setRetrying(photo.photo_path);setTick(x=>x+1)}}>{retrying===photo.photo_path?'Retrying…':'Retry'}</button>}</div>}</div><div className="weekly-info"><strong title={photo.caption}>{photo.caption||'A little moment ♡'}</strong><small><Clock3 size={12}/> {remaining(photo.expires_at)}</small><div className="weekly-actions"><button type="button" disabled={!!downloading} onClick={()=>void download(photo)} title="Download original"><Download size={15}/> {downloading===photo.id?'Downloading…':'Original'}</button>{photo.user_id===me&&<button type="button" disabled={busy} onClick={()=>{setMessage('');setConfirmDelete(photo)}} title="Delete photo" aria-label="Delete photo"><Trash2 size={15}/></button>}</div></div></article>)}{items.length===0&&<div className="weekly-empty">No photos yet ♡</div>}</div></div>})}
+ {confirmDelete&&<div className="gallery-confirm-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy)setConfirmDelete(null)}}>
+  <div className="gallery-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="gallery-confirm-title" aria-describedby="gallery-confirm-description" onKeyDown={e=>{if(e.key==='Escape'&&!busy)setConfirmDelete(null)}}>
+   <div className="gallery-confirm-icon"><Trash2 size={23}/></div>
+   <h3 id="gallery-confirm-title">Delete this photo?</h3>
+   <p id="gallery-confirm-description">“{confirmDelete.caption||confirmDelete.original_name||'Our Moment'}” will be removed from your shared gallery. This cannot be undone.</p>
+   <div className="gallery-confirm-actions">
+    <button type="button" className="soft-button" autoFocus disabled={busy} onClick={()=>setConfirmDelete(null)}>Cancel</button>
+    <button type="button" className="gallery-confirm-danger" disabled={busy} onClick={()=>void remove(confirmDelete)}>{busy?'Deleting…':<><Trash2 size={16}/> Delete photo</>}</button>
+   </div>
+   {busy&&<p role="status" className="gallery-confirm-progress">Removing your photo…</p>}
+  </div>
+ </div>}
  <PhotoLightbox photo={preview} onClose={()=>setPreview(null)}/><p className="message photo-action-status" role="status" aria-live="polite">{message}</p></section>
 }
