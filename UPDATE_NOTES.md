@@ -1,12 +1,12 @@
-# Bubble always-on patch + Family Space implementation handoff
+# v5.0.1 Family Sidebar Update
 
-This ZIP is NOT the complete Family Space implementation. It contains the requested always-on reminder bubble behavior and a detailed Family Space architecture handoff. Do not treat the family specification as deployed code.
+Only changed files. Replace src/pages/App.tsx and src/style.css in the GitHub repository.
 
-## Changed source
-- src/pages/OurReminders.tsx: removes the bubble frequency/off switch; reminders appear at randomized 20-second to 3-minute intervals whenever shared reminders exist.
+- My Family Space remains a clickable parent opening the existing family management page.
+- Independent expand/collapse control, matching Our Space.
+- Family <3 has a circular family icon placeholder. A custom family photo requires future Storage/schema implementation.
+- Family Plan, Music, Wallet, Reminders, Activity, Chats have distinct routes with honest Coming Soon pages until implemented.
+- Family <3 opens the existing FamilySpace dashboard.
+- No SQL migration. No change to family permissions.
 
-## Family Space
-See FAMILY_SPACE_IMPLEMENTATION_SPEC.md. A secure 18-member family platform requires schema, RLS, auth/invitations, media, group/DM messaging, music, and multi-account tests before release.
-
-## Apply
-Replace src/pages/OurReminders.tsx in your existing v4.8.3 project. No SQL migration for this patch.
+Verify Vercel build and mobile navigation after upload.
