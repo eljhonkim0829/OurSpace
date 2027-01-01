@@ -724,3 +724,20 @@ body > .partner-cursor { position:fixed!important; z-index:2147483000!important;
 @keyframes bubble-drift{from{translate:0 0}to{translate:12px -18px}}@keyframes bubble-pop{from{transform:scale(.82);opacity:.5}to{transform:scale(1);opacity:1}}
 @media(max-width:760px){.wallet-stats{grid-template-columns:1fr}.wallet-layout,.reminders-layout{grid-template-columns:1fr}.wallet-entry{align-items:flex-start}.floating-reminder-bubble{width:105px;min-height:105px}.bubble-settings{bottom:78px;left:10px}}
 @media(prefers-reduced-motion:reduce){.floating-reminder-bubble{animation:none!important;transition:none!important}}
+/* v4.6: responsive notepad-style cards, accessible status controls */
+.myspace-list .myspace-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px;align-items:stretch}
+.myspace-notepad{min-width:0;min-height:180px;padding:22px;display:flex;flex-direction:column;gap:12px;justify-content:space-between;overflow-wrap:anywhere}
+.myspace-notepad h3{font-size:17px;line-height:1.4;margin:0;color:var(--ink)}
+.myspace-notepad .myspace-item-main{flex:1}.myspace-notepad .myspace-item-actions{margin-top:auto;justify-content:flex-end;flex-wrap:wrap;flex-shrink:0}
+.myspace-notepad .myspace-note{white-space:pre-wrap;max-width:none;line-height:1.65;margin:0;flex:1}
+.note-section-heading,.plan-list-heading{font-size:19px;margin:24px 0 4px;color:var(--ink)}
+.note-type-picker{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.note-type-picker span{font-weight:700;margin-right:8px}.note-type-picker button{padding:10px 15px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:12px;cursor:pointer}
+.note-type-picker button.selected{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.note-type-picker small{width:100%;color:var(--muted)}
+.notepad-checks{display:grid;gap:12px;flex:1}.notepad-checks label{display:flex;align-items:flex-start;gap:10px;line-height:1.5;overflow-wrap:anywhere}.notepad-checks input{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent)}
+.our-plan-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.our-plan-list>.plan-list-heading{grid-column:1/-1}.our-plan-item{display:flex;flex-direction:column;gap:16px;min-width:0;padding:22px;align-items:stretch}.our-plan-item>div:first-child{min-width:0}.our-plan-item h3{overflow-wrap:anywhere}.our-plan-item p{line-height:1.65;overflow-wrap:anywhere}
+.our-plan-actions{display:flex;align-items:center;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:auto}.plan-status-label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.plan-status-label select{max-width:160px;min-height:40px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+.plan-item-in_progress{border-left:4px solid var(--accent)!important}.plan-item-finished{opacity:.84;border-left:4px solid var(--accent)!important}.plan-item-not_started{border-left:4px solid var(--line)!important}
+@media(max-width:620px){.myspace-list .myspace-card-grid,.our-plan-list{grid-template-columns:1fr}.myspace-notepad{min-height:145px;padding:18px}.our-plan-item{padding:18px}}

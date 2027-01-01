@@ -76,3 +76,10 @@ Earlier browser screenshots displayed session bearer tokens. Avoid sharing heade
 
 ## v4.5 addendum
 Our Wallet and global Little Reminder Bubbles added. Run `supabase/028_wallet_reminders.sql`. Both features use couple-scoped RLS; reminder settings are local to the browser. Games remain on hold. Preserve working v4.3 photo permissions and v4.4 activities. See `README_V4_5.md`.
+
+## v4.6 follow-up
+- Added `supabase/029_notes_and_plan_status.sql` for personal note checklists and shared plan statuses.
+- My Notes is separated into regular Notes and Checklists, using a responsive grid; Money, tasks, events, savings goals now use responsive card grids.
+- Shared Our Plan to-dos have statuses Not started / In progress / Finished.
+- Run the migration before deploying. Verify mobile layout and Supabase writes. Do not overwrite the working private photo Storage fixes.
+- Future games (Doodle, Guess the Word, Chess, Checkers) remain deferred.
