@@ -762,3 +762,22 @@ body > .partner-cursor { position:fixed!important; z-index:2147483000!important;
 .reminders-layout .card{width:100%;min-width:0;overflow-wrap:anywhere}
 .reminders-layout h2{overflow-wrap:normal;word-break:normal}
 @media(max-width:980px){.reminders-layout{grid-template-columns:minmax(0,1fr)}}
+
+/* v4.8.3: true soap bubbles that travel across the viewport. */
+.reminder-travel{position:fixed;left:-170px;z-index:1050;width:136px;height:136px;pointer-events:none;animation:soap-cross-screen 22s linear both;will-change:transform;}
+.reminder-travel.reverse{left:auto;right:-170px;animation-name:soap-cross-screen-reverse}
+.floating-reminder-bubble{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;display:block;overflow:visible;border-radius:50%;pointer-events:auto;cursor:pointer;color:transparent;border:2px solid rgba(255,255,255,.78);background:radial-gradient(circle at 26% 19%,rgba(255,255,255,.84) 0%,rgba(230,250,255,.18) 29%,rgba(210,186,246,.23) 57%,rgba(133,218,230,.34) 82%,rgba(255,255,255,.65) 100%);box-shadow:inset -9px -13px 24px rgba(145,205,236,.25),inset 8px 9px 16px rgba(255,255,255,.5),0 10px 25px rgba(37,76,103,.15);animation:soap-wobble 3.6s ease-in-out infinite alternate;transition:filter .18s,scale .18s;}
+.floating-reminder-bubble:hover{scale:1.09;filter:brightness(1.08);transform:none}
+.soap-bubble-shine{position:absolute;left:18%;top:13%;width:34%;height:13%;border-radius:50%;background:rgba(255,255,255,.88);transform:rotate(-36deg);filter:blur(1px)}
+.soap-bubble-arc{position:absolute;right:12%;bottom:13%;width:39%;height:31%;border-right:4px solid rgba(255,255,255,.73);border-bottom:2px solid rgba(255,255,255,.5);border-radius:50%;transform:rotate(-20deg)}
+.soap-bubble-symbol{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:29px;font-weight:400;color:rgba(105,91,140,.67);text-shadow:0 1px 4px rgba(255,255,255,.9)}
+.reminder-travel.burst{animation-play-state:paused}
+.reminder-travel.burst .floating-reminder-bubble{pointer-events:none;animation:soap-burst .4s ease-out forwards}
+.reminder-pop-message{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:min(270px,78vw);min-width:190px;padding:17px 19px;border:1px solid var(--line);border-radius:19px;background:var(--panel,var(--card));color:var(--ink);font-size:14px;line-height:1.5;font-weight:600;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.2);overflow-wrap:anywhere;pointer-events:none;animation:soap-note-appear .35s ease-out both}
+@keyframes soap-cross-screen{from{transform:translate3d(0,0,0)}25%{transform:translate3d(calc((100vw + 340px)*.25),-40px,0)}50%{transform:translate3d(calc((100vw + 340px)*.5),24px,0)}75%{transform:translate3d(calc((100vw + 340px)*.75),-30px,0)}to{transform:translate3d(calc(100vw + 340px),10px,0)}}
+@keyframes soap-cross-screen-reverse{from{transform:translate3d(0,0,0)}25%{transform:translate3d(calc((100vw + 340px)*-.25),-40px,0)}50%{transform:translate3d(calc((100vw + 340px)*-.5),24px,0)}75%{transform:translate3d(calc((100vw + 340px)*-.75),-30px,0)}to{transform:translate3d(calc((100vw + 340px)*-1),10px,0)}}
+@keyframes soap-wobble{from{border-radius:49% 51% 52% 48%;scale:.98}to{border-radius:53% 47% 48% 52%;scale:1.04}}
+@keyframes soap-burst{0%{scale:1;opacity:1}65%{scale:1.28;opacity:.7}100%{scale:1.5;opacity:0}}
+@keyframes soap-note-appear{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
+@media(max-width:760px){.reminder-travel{width:95px;height:95px;left:-120px}.reminder-travel.reverse{left:auto;right:-120px}.soap-bubble-symbol{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.reminder-travel,.reminder-travel.reverse{animation:none!important;left:auto;right:20px;top:25%!important}.floating-reminder-bubble{animation:none!important}.reminder-pop-message{animation:none!important}}
