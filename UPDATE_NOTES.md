@@ -1,9 +1,13 @@
-# Reminder recipient filtering — targeted patch
+# v5.6.1 Chat UI Update
 
-Apply `src/pages/OurReminders.tsx` to the matching GitHub path. No SQL migration required.
+Updated: src/pages/PartnerChat.tsx, src/pages/FamilyChats.tsx, src/style.css.
 
-The floating reminder component now excludes records whose `created_by` equals the signed-in user's ID. The author can still view and manage reminders on the Our Reminders page; their own reminder will not float for them. The partner can still receive it.
+- Partner messages have distinct rounded, theme-aware backgrounds.
+- Floating chat header changes when switching to Family mode.
+- Family group and private messages display sender nickname outside the bubble and a round avatar (profile image when available; initial otherwise).
+- Message timestamps include time and date in the viewer's locale; family chat has day separators.
+- No database migration.
 
-This patch does not implement Family Music, Family Chats, or Family Reminders. Family recipients will need explicit family-scoped permissions and author filtering in their own module.
+Replace the three files at their existing paths in GitHub, commit, and check Vercel build. Test group and direct messages on desktop/mobile, including avatars and switching back to partner chat.
 
-Build verification was not completed: dependency installation timed out. Test with both partner accounts after deployment.
+Verification: archive integrity checked. Full TypeScript production build could not be completed because npm dependency installation timed out. Avatar access depends on existing profile and storage policies.
