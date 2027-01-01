@@ -73,3 +73,6 @@ Run `supabase/027_daily_question.sql` in Supabase SQL Editor once before using D
 ## Important security reminder
 
 Earlier browser screenshots displayed session bearer tokens. Avoid sharing headers containing Authorization and consider revoking exposed sessions. Never include access tokens in handoff files.
+
+## v4.5 addendum
+Our Wallet and global Little Reminder Bubbles added. Run `supabase/028_wallet_reminders.sql`. Both features use couple-scoped RLS; reminder settings are local to the browser. Games remain on hold. Preserve working v4.3 photo permissions and v4.4 activities. See `README_V4_5.md`.
