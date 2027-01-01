@@ -92,3 +92,6 @@ Our Wallet and global Little Reminder Bubbles added. Run `supabase/028_wallet_re
 
 ## v4.8.1 Realtime correction
 Reminders page and floating bubbles previously reused a Supabase Realtime channel name, triggering callbacks-after-subscribe crash. Unique channel identities added; verify on Vercel. See README_V4_8_1.md.
+
+## v4.8.2
+Reminder channel crash addressed by polling (30s while visible); bubble error overlay hidden; reminder layout widened. Verify on Vercel and both partner accounts.

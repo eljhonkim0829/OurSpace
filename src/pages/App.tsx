@@ -198,7 +198,7 @@ class FeatureBoundary extends Component<{children:ReactNode,label:string},{faile
  state={failed:false};
  static getDerivedStateFromError(){return {failed:true}}
  componentDidCatch(error:Error,info:ErrorInfo){console.error(`${this.props.label} crashed`,error,info.componentStack)}
- render(){return this.state.failed?<section className="card reminder-empty" role="alert"><h2>{this.props.label} could not open</h2><p>Something interrupted this feature. The rest of your website is still available.</p><button className="primary" onClick={()=>this.setState({failed:false})}>Try again</button></section>:this.props.children}
+ render(){if(this.state.failed&&this.props.label==="Reminder bubbles")return null;return this.state.failed?<section className="card reminder-empty" role="alert"><h2>{this.props.label} could not open</h2><p>Something interrupted this feature. The rest of your website is still available.</p><button className="primary" onClick={()=>this.setState({failed:false})}>Try again</button></section>:this.props.children}
 }
 function UsSidebarLink({session}:{session:Session}){
  const [photo,setPhoto]=useState('');
