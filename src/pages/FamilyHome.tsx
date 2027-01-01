@@ -23,7 +23,7 @@ export default function FamilyHome({session}:{session:Session}){
   if(!ids.length){setFamilies([]);setFamilyId('');setLoading(false);return;}
   const result=await supabase.from('family_circles').select('id,name,description,photo_path').in('id',ids);
   if(result.error)setError(result.error.message);
-  const list=(result.data||[]) as Family[];setFamilies(list);setFamilyId(old=>list.some(x=>x.id===old)?old:list[0]?.id||'');setLoading(false);
+  const list=(result.data||[]) as Family[];setFamilies(list);setFamilyId(old=>{const requested=new URLSearchParams(window.location.search).get('family');return list.find(x=>x.id===requested)?.id||(list.some(x=>x.id===old)?old:list[0]?.id||'')});setLoading(false);
  },[session.user.id]);
  useEffect(()=>{void loadFamilies()},[loadFamilies]);
  const refresh=useCallback(async()=>{

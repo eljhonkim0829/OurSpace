@@ -910,3 +910,6 @@ body > .partner-cursor { position:fixed!important; z-index:2147483000!important;
 .gallery-confirm-actions button{padding:12px 17px;border-radius:11px;border:1px solid #9995;cursor:pointer;font-weight:650}
 .gallery-confirm-actions .gallery-confirm-danger{background:#b73d51;color:white;border-color:#b73d51}
 .gallery-confirm-actions button:disabled{opacity:.6;cursor:wait}
+/* v5.3c: independent family navigation */
+.family-circle-nav{min-width:0}.family-circle-heading{width:100%;text-align:left;display:flex;align-items:center;gap:.55rem;border:0;background:transparent;cursor:pointer}.family-circle-heading>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.family-circle-links{padding-left:.7rem;border-left:1px solid var(--border, #d9e3dd);margin-left:.8rem}.family-circle-links .nav-item{white-space:normal;overflow-wrap:anywhere}.family-add-confirm{padding:1rem;border:1px solid var(--border,#d9e3dd);border-radius:16px;background:var(--card,#fff);display:flex;flex-wrap:wrap;align-items:center;gap:.7rem}.family-add-confirm p{width:100%;margin:0}.reminder-live-position{transition:none!important;animation:none!important}
+@media(max-width:760px){.family-circle-links{padding-left:.4rem;margin-left:.4rem}}

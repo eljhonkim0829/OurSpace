@@ -13,7 +13,7 @@ export default function OurReminders({session}:{session:Session}){const {coupleI
 export function ReminderBubbles({session}:{session:Session}){
  const {items}=useSharedReminders(session);
  const [bubble,setBubble]=useState<Reminder|null>(null);
- const [coords,setCoords]=useState({x:100,y:120});
+ const [coords,setCoords]=useState({x:100,y:120});const movingRef=useRef<HTMLDivElement|null>(null);
  const [burst,setBurst]=useState(false);
  const [reduced,setReduced]=useState(false);
  const itemsRef=useRef(items);itemsRef.current=items;
@@ -51,14 +51,14 @@ export function ReminderBubbles({session}:{session:Session}){
     x+=v.x*dt;y+=v.y*dt;
     if(x<=0||x>=maxX){v.x=-v.x;x=Math.max(0,Math.min(maxX,x))}
     if(y<=0||y>=maxY){v.y=-v.y;y=Math.max(0,Math.min(maxY,y))}
-    position.current={x,y};setCoords({x,y});
+    position.current={x,y};if(movingRef.current)movingRef.current.style.transform=`translate3d(${x}px,${y}px,0)`;
    }
    raf=requestAnimationFrame(frame);
   };
   raf=requestAnimationFrame(frame);return()=>cancelAnimationFrame(raf);
  },[bubble,burst,reduced]);
  const pop=()=>{if(!bubble||burst)return;setBurst(true);window.setTimeout(()=>{setBubble(null);setCycle(n=>n+1)},520)};
- return bubble?<div className={'reminder-live-position'+(burst?' is-popping':'')} style={{transform:`translate3d(${coords.x}px,${coords.y}px,0)`}}>
+ return bubble?<div ref={movingRef} className={'reminder-live-position'+(burst?' is-popping':'')} style={{transform:`translate3d(${coords.x}px,${coords.y}px,0)`}}>
   <button type="button" className="reminder-live-bubble" onClick={pop} aria-label={'Pop reminder: '+bubble.message}>
    <span className="reminder-live-highlight" aria-hidden="true"/><span className="reminder-live-sparkle" aria-hidden="true">✦</span>
    <span className="reminder-live-message">{bubble.message}</span>
