@@ -1076,3 +1076,70 @@ body > .partner-cursor { position:fixed!important; z-index:2147483000!important;
   }
   .shell .family-chat-panel.compact .family-chat-messages { min-height: 130px; }
 }
+
+
+/* v5.6.3: six-theme chat contrast and shared interactive surface stability.
+   Inherit palette tokens from the active data-theme; never hardcode a light chat surface. */
+.shell .partner-chat-window,
+.shell .partner-chat-window .partner-chat-messages,
+.shell .family-chat-panel,
+.shell .family-chat-messages {
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+.shell .partner-chat-message:not(.mine) .partner-chat-bubble,
+.shell .family-chat-message:not(.mine) .family-chat-bubble-text {
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+.shell .partner-chat-message.mine .partner-chat-bubble,
+.shell .family-chat-message.mine .family-chat-bubble-text {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  border-color: transparent !important;
+}
+/* Earlier global muted-text rules must not override contrast on colored messages. */
+.shell .partner-chat-message.mine .partner-chat-bubble :is(.partner-chat-body,.partner-chat-meta,.partner-chat-meta time,.partner-chat-meta span),
+.shell .family-chat-message.mine .family-chat-bubble-text :is(small,time,span) {
+  color: var(--accent-ink) !important;
+  opacity: 1 !important;
+}
+.shell .partner-chat-message:not(.mine) .partner-chat-meta,
+.shell .partner-chat-message:not(.mine) .partner-chat-meta time,
+.shell .family-chat-message:not(.mine) .family-chat-content time {
+  color: var(--muted) !important;
+  opacity: 1 !important;
+}
+.shell .family-chat-message.mine .family-chat-content time {
+  color: var(--muted) !important;
+  opacity: 1 !important;
+}
+.shell .partner-chat-window :is(input,textarea,select),
+.shell .family-chat-panel :is(input,textarea,select) {
+  background: var(--field) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+.shell .partner-chat-window :is(input,textarea)::placeholder,
+.shell .family-chat-panel :is(input,textarea)::placeholder { color: var(--muted) !important; opacity: 1; }
+.shell .family-chat-people button.selected,
+.shell .chat-conversation-switch button.active,
+.shell .family-module-tabs button.selected {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  border-color: var(--accent) !important;
+}
+.shell .family-chat-people button.selected *,
+.shell .chat-conversation-switch button.active *,
+.shell .family-module-tabs button.selected * { color: inherit !important; }
+.shell .family-module-tabs button:not(.selected),
+.shell .family-chat-people button:not(.selected),
+.shell .chat-conversation-switch button:not(.active) {
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+.shell .family-module-tabs button:focus-visible,
+.shell .chat-conversation-switch button:focus-visible,
+.shell .family-chat-people button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
