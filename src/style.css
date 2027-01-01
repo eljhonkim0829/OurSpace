@@ -592,3 +592,21 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .location-confirm{margin:12px 0;padding:16px;border:1px solid var(--border,#7774);border-radius:14px;background:var(--panel,#30343d);color:var(--ink,#fff)}
 .location-confirm p{font-size:13px;line-height:1.55}.location-confirm .ping-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 @media(max-width:640px){.location-confirm .ping-actions button{min-height:44px}.map-person-name{font-size:10px}}
+
+
+/* v4.1: theme-aware interactive affordances and clear feedback */
+.shell :is(button,[role="button"],.upload-small,.photo-preview-trigger):not(:disabled) { cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.shell :is(button,[role="button"],.upload-small,.photo-preview-trigger) { transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .13s ease,filter .16s ease; }
+@media(hover:hover) and (pointer:fine){
+ .shell :is(button,[role="button"],.upload-small,.photo-preview-trigger):hover:not(:disabled){filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 5px 16px rgba(0,0,0,.14);}
+ .shell .weekly-actions button:hover:not(:disabled),.shell .photo-load-failure button:hover:not(:disabled){background:var(--accent);color:var(--panel);border-color:var(--accent);}
+}
+.shell :is(button,[role="button"],.upload-small,.photo-preview-trigger):active:not(:disabled){transform:translateY(1px) scale(.975);box-shadow:none;filter:brightness(.97)}
+.shell :is(button,[role="button"],.upload-small,.photo-preview-trigger):focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
+.shell button:disabled{opacity:.52;cursor:wait;box-shadow:none;transform:none;}
+.shell .weekly-actions button,.shell .photo-load-failure button{min-height:38px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:650;justify-content:center;}
+.shell .photo-action-status:not(:empty){position:sticky;bottom:8px;z-index:20;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.12);}
+.shell .weekly-tile{transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease;}
+@media(hover:hover) and (pointer:fine){.shell .weekly-tile:hover{border-color:var(--accent);box-shadow:0 10px 25px rgba(0,0,0,.1);transform:translateY(-2px)}}
+@media(max-width:760px){.shell .weekly-actions button,.shell .photo-load-failure button{min-height:44px;padding:10px 12px}.shell .weekly-upload .upload-small{min-height:46px}}
+@media(prefers-reduced-motion:reduce){.shell :is(button,[role="button"],.upload-small,.photo-preview-trigger,.weekly-tile){transition:none!important;transform:none!important;}}
