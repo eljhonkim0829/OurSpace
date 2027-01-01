@@ -982,3 +982,97 @@ body > .partner-cursor { position:fixed!important; z-index:2147483000!important;
 .chat-day-separator{align-self:center;font-size:11px;color:var(--muted,#748376);padding:5px 12px;border-radius:30px;background:var(--soft,#e7eee7);margin:7px 0}
 .family-chat-top select{max-width:125px}
 @media(max-width:600px){.family-chat-panel.compact{padding:8px}.family-chat-top{gap:8px}.family-chat-heading{flex:1}.family-chat-messages{padding:10px 7px}.family-chat-message{max-width:98%}.partner-chat-window{max-width:calc(100vw - 16px)}}
+
+/* v5.6.2: theme-aware chat surfaces, roomier floating conversation */
+.shell .partner-chat-window {
+  width: min(450px, calc(100vw - 28px)) !important;
+  height: min(690px, calc(100dvh - 122px)) !important;
+  max-height: calc(100dvh - 100px) !important;
+  background: var(--panel, var(--surface-raised, #fff)) !important;
+  color: var(--ink, inherit) !important;
+  border: 1px solid var(--line, rgba(130,145,135,.25)) !important;
+  overflow: hidden;
+}
+.shell .partner-chat-window .partner-chat-header,
+.shell .partner-chat-window .partner-chat-compose,
+.shell .partner-chat-window .chat-conversation-switch {
+  background: var(--panel, var(--surface-raised, #fff)) !important;
+  color: var(--ink, inherit) !important;
+  border-color: var(--line, rgba(130,145,135,.25)) !important;
+}
+.shell .partner-chat-messages,
+.shell .family-chat-messages {
+  background: var(--soft, var(--surface, #edf2ee)) !important;
+  color: var(--ink, inherit) !important;
+  min-height: 0;
+}
+.shell .partner-chat-messages { flex: 1 1 auto; }
+.shell .family-chat-panel.compact {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+  background: var(--panel, var(--surface-raised, #fff)) !important;
+  color: var(--ink, inherit) !important;
+}
+.shell .family-chat-panel.compact .family-chat-messages {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 180px;
+  overflow-y: auto;
+}
+.shell .family-chat-bubble-text,
+.shell .partner-chat-message .partner-chat-bubble {
+  background: var(--panel, var(--surface-raised, #fff)) !important;
+  color: var(--ink, inherit) !important;
+  border-color: var(--line, rgba(130,145,135,.25)) !important;
+}
+.shell .family-chat-message.mine .family-chat-bubble-text,
+.shell .partner-chat-message.mine .partner-chat-bubble {
+  background: var(--accent, #648a71) !important;
+  color: var(--accent-ink, #fff) !important;
+}
+.shell .family-chat-sender { color: var(--ink, inherit) !important; }
+.shell .family-chat-content time,
+.shell .partner-chat-meta,
+.shell .family-chat-heading small { color: var(--muted, #81918a) !important; }
+.shell .family-chat-people button,
+.shell .chat-conversation-switch button {
+  background: var(--panel, var(--surface-raised, #fff)) !important;
+  color: var(--ink, inherit) !important;
+  border: 1px solid var(--line, rgba(130,145,135,.25)) !important;
+}
+.shell .family-chat-people button.selected,
+.shell .chat-conversation-switch button.active {
+  background: var(--accent, #648a71) !important;
+  color: var(--accent-ink, #fff) !important;
+}
+.shell .family-chat-compose input,
+.shell .partner-chat-compose input,
+.shell .family-chat-top select {
+  background: var(--panel, var(--surface-raised, #fff)) !important;
+  color: var(--ink, inherit) !important;
+  border-color: var(--line, rgba(130,145,135,.25)) !important;
+}
+.shell .family-module-tabs button {
+  background: var(--panel, var(--surface-raised, #fff)) !important;
+  color: var(--ink, inherit) !important;
+  border-color: var(--line, rgba(130,145,135,.25)) !important;
+}
+.shell .family-module-tabs button.selected {
+  background: var(--accent, #648a71) !important;
+  color: var(--accent-ink, #fff) !important;
+  border-color: var(--accent, #648a71) !important;
+}
+.shell .family-module-tabs button:hover,
+.shell .family-chat-people button:hover,
+.shell .chat-conversation-switch button:hover { filter: brightness(.94); }
+@media (max-width: 600px) {
+  .shell .partner-chat-window {
+    width: min(100vw - 16px, 450px) !important;
+    height: min(740px, calc(100dvh - 94px)) !important;
+    max-height: calc(100dvh - 78px) !important;
+  }
+  .shell .family-chat-panel.compact .family-chat-messages { min-height: 130px; }
+}

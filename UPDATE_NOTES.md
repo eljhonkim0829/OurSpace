@@ -1,13 +1,10 @@
-# v5.6.1 Chat UI Update
+# v5.6.2 - Chat layout and dark theme
 
-Updated: src/pages/PartnerChat.tsx, src/pages/FamilyChats.tsx, src/style.css.
+Replace `src/style.css` with the included file. This update is based on the v5.6.1 chat redesign CSS and retains those earlier rules.
 
-- Partner messages have distinct rounded, theme-aware backgrounds.
-- Floating chat header changes when switching to Family mode.
-- Family group and private messages display sender nickname outside the bubble and a round avatar (profile image when available; initial otherwise).
-- Message timestamps include time and date in the viewer's locale; family chat has day separators.
-- No database migration.
+- Floating chat width increased to approximately 450px and height to 690px (limited by viewport).
+- Compact Family Chats now uses the remaining vertical space for messages.
+- Message panels, inputs, chat tabs and Family Activity tabs use theme tokens instead of hardcoded white or pastel backgrounds.
+- On mobile, chat remains within the viewport.
 
-Replace the three files at their existing paths in GitHub, commit, and check Vercel build. Test group and direct messages on desktop/mobile, including avatars and switching back to partner chat.
-
-Verification: archive integrity checked. Full TypeScript production build could not be completed because npm dependency installation timed out. Avatar access depends on existing profile and storage policies.
+No SQL migration. Test all themes, Partner and Family chats, and mobile keyboard behavior after deployment. Full browser and production-build verification were not performed.
